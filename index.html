@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; font-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"/>
+<meta name="referrer" content="no-referrer"/>
+<meta name="color-scheme" content="dark"/>
+<meta name="theme-color" content="#0b1430"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Digital Hub"/>
+<meta name="format-detection" content="telephone=no"/>
+<title>My Digital Hub</title>
+<link rel="manifest" href="manifest.webmanifest"/>
+<link rel="icon" href="favicon.ico" sizes="any"/>
+<link rel="apple-touch-icon" href="app-icons/apple-touch-icon.png"/>
+<link rel="stylesheet" href="app.css"/>
+<link rel="stylesheet" href="mobile.css"/>
+<script defer src="js/catalog.js"></script>
+<script defer src="js/crypto.js"></script>
+<script defer src="js/backend.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<div class="wallpaper" aria-hidden="true"><div class="wave wave-one"></div><div class="wave wave-two"></div><div class="wave wave-three"></div></div>
+<section id="login" class="login-scene" aria-labelledby="login-title">
+  <div class="login-card">
+    <div class="login-mark" aria-hidden="true"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 7 56 20 32 33 8 20z" fill="#b569ff"/><path d="M8 29 32 42 56 29" fill="none" stroke="#8a68ff" stroke-width="9" stroke-linejoin="round"/><path d="M8 42 32 55 56 42" fill="none" stroke="#1dc9f6" stroke-width="9" stroke-linejoin="round"/></svg></div>
+    <div class="login-headline">My Digital Hub</div>
+    <p id="login-title">Il tuo archivio personale, sempre in ordine.</p>
+    <form id="login-form" autocomplete="off">
+      <label for="login-password" id="login-label">PASSWORD</label>
+      <div class="login-password-line"><input id="login-password" type="password" placeholder="Inserisci la password" required autocomplete="current-password"/><button id="login-eye" type="button" class="icon-button" aria-label="Mostra password" title="Mostra password"></button></div>
+      <div id="login-confirm-row" class="login-confirm-row" hidden>
+        <label for="login-confirm">CONFERMA PASSWORD</label>
+        <div class="login-password-line"><input id="login-confirm" type="password" placeholder="Ripeti la password" autocomplete="new-password"/></div>
+      </div>
+      <div id="login-admin-row" class="login-confirm-row" hidden>
+        <label for="login-admin">PASSWORD UNIVERSALE (NON CAMBIA MAI)</label>
+        <div class="login-password-line"><input id="login-admin" type="password" placeholder="Password universale" autocomplete="new-password"/></div>
+        <label for="login-admin2" class="login-admin2-label">CONFERMA PASSWORD UNIVERSALE</label>
+        <div class="login-password-line"><input id="login-admin2" type="password" placeholder="Ripeti la password universale" autocomplete="new-password"/></div>
+        <p class="login-hint">Apre l'archivio anche se cambi o dimentichi la password normale e resta sempre la stessa. Conservala in un posto sicuro.</p>
+      </div>
+      <button class="btn primary login-submit" type="submit"><span id="login-submit-text">Accedi all'archivio</span><span aria-hidden="true">→</span></button>
+    </form>
+    <p id="login-error" class="login-error" role="alert" aria-live="polite"></p>
+    <button type="button" class="btn secondary login-import" data-action="import-start"><span data-ico="upload"></span> Importa archivio dal PC (.mdh)</button>
+    <div class="login-foot"><span class="security-dot"></span> Dati solo su questo iPhone · Nessun cloud</div>
+  </div>
+</section>
+<main id="shell" class="app-window" hidden>
+  <div class="nav-backdrop" data-action="close-nav"></div>
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-logo"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 7 56 20 32 33 8 20z" fill="#b569ff"/><path d="M8 29 32 42 56 29" fill="none" stroke="#8a68ff" stroke-width="9" stroke-linejoin="round"/><path d="M8 42 32 55 56 42" fill="none" stroke="#1dc9f6" stroke-width="9" stroke-linejoin="round"/></svg></div><div><strong>My Digital Hub</strong><small>I tuoi account, sempre in ordine</small></div></div>
+    <div class="sidebar-menu">
+      <button class="nav-item selected" data-view="all"><span class="nav-icon" data-ico="home"></span><span>Panoramica</span></button>
+      <div class="sidebar-divider"></div>
+      <div class="sidebar-section-label">CATEGORIE</div>
+      <div id="category-nav" class="category-nav"></div>
+      <button class="nav-add" id="new-category"><span data-ico="plus"></span> Nuova categoria</button>
+      <div class="sidebar-divider"></div>
+      <button class="nav-item" data-view="favorites"><span class="nav-icon" data-ico="star"></span><span>Preferiti</span></button>
+      <button class="nav-item" data-view="recent"><span class="nav-icon" data-ico="clock"></span><span>Recenti</span></button>
+      <button class="nav-item" data-view="tags"><span class="nav-icon" data-ico="tag"></span><span>Etichette</span></button>
+      <button class="nav-item" data-view="archived"><span class="nav-icon" data-ico="archive"></span><span>Cestino</span></button>
+    </div>
+    <div class="sidebar-bottom">
+      <button class="nav-item settings-nav" id="settings-button"><span class="nav-icon" data-ico="settings"></span><span>Impostazioni e backup</span></button>
+    </div>
+  </aside>
+  <div class="app-content">
+    <header class="topbar">
+      <button class="top-icon menu-button" data-action="toggle-nav" aria-label="Menu categorie" title="Menu"><span data-ico="list"></span></button>
+      <div class="search-bar"><span class="search-icon" data-ico="search"></span><input id="global-search" type="search" enterkeyhint="search" aria-label="Cerca piattaforme, account e giochi" placeholder="Cerca account, servizi, note..."/><kbd>Ctrl + K</kbd><button id="clear-search" class="clear-search" title="Cancella ricerca" aria-label="Cancella ricerca" hidden>×</button></div>
+      <button class="vault-pill" id="vault-info"><span data-ico="lock"></span><span>Archivio protetto</span><span data-ico="chevron-down" class="mini-chevron"></span></button>
+      <button class="top-icon" id="top-help" aria-label="Informazioni" title="Informazioni"><span data-ico="bell"></span></button>
+      <button class="avatar-button" id="top-settings" aria-label="Impostazioni" title="Impostazioni"><span data-ico="settings"></span></button>
+    </header>
+    <div class="content-columns">
+      <section class="library" aria-label="Catalogo dei servizi">
+        <div class="welcome"><h1>Bentornato! <span class="wave-hand">👋</span></h1><p>Il tuo hub personale per account, credenziali e servizi digitali.</p></div>
+        <div class="stat-row">
+          <div class="stat stat-blue"><span class="stat-icon" data-ico="layers"></span><div><strong id="stat-accounts">0</strong><small>Account salvati</small></div></div>
+          <div class="stat stat-purple"><span class="stat-icon" data-ico="tag"></span><div><strong id="stat-categories">12</strong><small>Categorie</small></div></div>
+          <div class="stat stat-green"><span class="stat-icon" data-ico="shield-check"></span><div><strong class="stat-label">Archivio protetto</strong><small>Cifratura locale</small></div></div>
+          <div class="stat stat-cloud"><span class="stat-icon" data-ico="hard-drive"></span><div><strong class="stat-label">Backup locale</strong><small>Nessun cloud</small></div></div>
+        </div>
+        <div class="library-toolbar">
+          <div class="filters">
+            <button class="chip selected" data-filter="all">Tutti i servizi</button>
+            <button class="chip" data-filter="favorites"><span data-ico="star"></span> Preferiti</button>
+            <button class="chip" data-filter="recent"><span data-ico="clock"></span> Recenti</button>
+            <button class="chip" data-filter="has-accounts"><span data-ico="users"></span> Con account</button>
+            <button class="chip" data-filter="popular"><span data-ico="bolt"></span> Più usati</button>
+          </div>
+          <div class="view-toggle" role="group" aria-label="Tipo di visualizzazione">
+            <button id="grid-view" class="active" title="Vista a schede" aria-label="Vista a schede"><span data-ico="grid"></span></button>
+            <button id="list-view" title="Vista elenco" aria-label="Vista elenco"><span data-ico="list"></span></button>
+          </div>
+        </div>
+        <div class="result-bar"><span id="result-caption">Tutte le piattaforme</span><button id="new-platform" class="btn secondary small"><span data-ico="plus"></span> Nuovo servizio</button></div>
+        <div id="cards" class="card-grid" aria-live="polite"></div>
+        <div id="empty-state" class="empty-state" hidden><span data-ico="search"></span><strong>Nessun risultato</strong><p>Prova un'altra parola o seleziona tutte le categorie.</p><button id="reset-filters" class="btn secondary">Mostra tutti</button></div>
+        <div class="catalog-bottom"><span id="catalog-caption">Catalogo pronto</span><span class="status-online"><span class="security-dot"></span> Archivio sul telefono</span></div>
+      </section>
+      <aside class="details-panel" aria-label="Dettagli del servizio selezionato">
+        <div id="details-content"></div>
+      </aside>
+    </div>
+  </div>
+</main>
+<div id="modal-backdrop" class="modal-backdrop" hidden><div id="modal-card" class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title"></div></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
